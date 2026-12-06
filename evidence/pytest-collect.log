@@ -1,6 +1,6 @@
 command: python -m pytest --collect-only -q
 title: collected node ids and totals
-run_at: 2026-12-06T13:21:53Z
+run_at: 2026-12-06T13:56:34Z
 exit_code: 0
 ----- output -----
 tests/test_contact_api.py::test_create_without_channel_returns_422_no_channel
@@ -98,10 +98,11 @@ tests/test_mobile_normalization.py::test_normalize_mobile[double-plus]
 tests/test_mobile_normalization.py::test_normalize_mobile[plus-not-leading]
 tests/test_scope.py::test_missing_scope_headers_are_rejected_with_401
 tests/test_scope.py::test_partial_scope_headers_are_rejected
+tests/test_scope.py::test_blank_scope_headers_are_rejected
 tests/test_scope.py::test_malformed_scope_header_is_rejected
 tests/test_scope.py::test_valid_scope_headers_are_accepted
-tests/test_scope.py::test_demo_switch_restores_the_default_scope
-tests/test_scope.py::test_demo_switch_does_not_override_supplied_headers
+tests/test_scope.py::test_regression_env_var_cannot_bypass_tenant_headers
+tests/test_scope.py::test_regression_env_var_does_not_override_supplied_headers
 tests/test_server_smoke.py::test_health_endpoint_responds_ok
 
-100 tests collected in 0.41s
+101 tests collected in 0.35s

@@ -1,0 +1,20 @@
+command: python scripts/check_scope.py
+title: tenant scope against the live app: no header path, no environment bypass
+run_at: 2026-12-06T13:56:38Z
+exit_code: 0
+----- output -----
+no headers -> 401 CRM_SCOPE_REQUIRED
+legacy switch set, no headers -> 401 CRM_SCOPE_REQUIRED
+only X-Org-Id -> 401 CRM_SCOPE_REQUIRED X-Site-Id
+blank headers -> 401 CRM_SCOPE_REQUIRED
+not a uuid -> 401 CRM_SCOPE_INVALID
+explicit headers -> 201 00000000-0000-7000-8000-000000000001
+check bare_is_401: OK
+check bare_code_scope_required: OK
+check env_var_is_ignored: OK
+check partial_names_site: OK
+check blank_is_rejected: OK
+check bad_uuid_is_scope_invalid: OK
+check explicit_headers_accepted: OK
+FAILURES: []
+RESULT: OK

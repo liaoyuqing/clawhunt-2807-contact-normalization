@@ -13,10 +13,11 @@ call are needed to reproduce any result in this repository.
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pytest -q                     # 100 tests, all green
+python -m pytest -q                     # 101 tests, all green
 python scripts/collect_evidence.py      # regenerates evidence/*.log
 python scripts/check_migration.py       # alembic upgrade head + downgrade base
-python -m crm                           # optional demo API on the default uvicorn port
+python -m crm                           # optional local API on the default uvicorn port
+python scripts/demo_requests.py         # call it with explicit tenant headers
 ```
 
 `python -m crm` binds to port 8000 of the loopback interface unless
@@ -33,6 +34,7 @@ it starts with no infrastructure.
 | `crm/models.py` | `Company`, `Contact` (id, org_id, site_id, created_at, created_by, updated_at, deleted_at) |
 | `crm/integrations/lead_sync.py` | Reuse point: lead import + de-duplication key built from the normalized values |
 | `alembic/versions/0001_crm_contact.py` | Initial migration, including the one-primary-per-company partial unique index |
+| `scripts/demo_requests.py` | The only demo entry point: injects `X-Org-Id` / `X-Site-Id` from the environment, exits 2 when either is unset |
 | `tests/` | Parameterized unit tests and endpoint tests |
 | `evidence/` | Real command output logs used as delivery evidence |
 
@@ -122,18 +124,18 @@ it verifies the caller token. It never invents a tenant:
 
 | Request | Result |
 | --- | --- |
-| no `X-Org-Id` / `X-Site-Id` | `401 CRM_SCOPE_REQUIRED` (the response names the missing header) |
+| no `X-Org-Id` / `X-Site-Id`, or a blank one | `401 CRM_SCOPE_REQUIRED` (the response names every missing header) |
 | header present but not a UUID | `401 CRM_SCOPE_INVALID` |
 | both headers valid | request proceeds in that tenant |
-| both headers missing **and** `CRM_ALLOW_DEMO_SCOPE=1` | development defaults are used |
 
-`CRM_ALLOW_DEMO_SCOPE` is a demo switch only. It is off by default so a
-misconfigured deployment fails closed instead of silently writing into a shared
-tenant. Only the exact values `1`, `true`, `yes` or `on` enable it, and an
-explicit header always wins over the defaults. Production deployments should
-not set the variable at all - drop it at the gateway so the process never sees
-it. The test fixtures send the headers explicitly; the demo server can be
-started with the switch on for a quick manual look.
+There is no unconditional fallback: no environment variable, flag or build
+mode can supply a tenant. The lookup only ever reads the request headers, so a
+misconfigured gateway fails closed instead of writing into a shared tenant, and
+setting any variable cannot widen the scope. The test fixtures send the headers
+explicitly; a manual walk-through uses `scripts/demo_requests.py`, which reads
+`CRM_DEMO_ORG_ID` / `CRM_DEMO_SITE_ID` and injects them as request headers -
+it refuses to run when either variable is unset, and it is the only piece of
+the project that knows about a demo tenant at all.
 
 ## Reuse from leads and de-duplication
 
@@ -155,7 +157,7 @@ matcher sees one key instead of two.
 
 ```bash
 python -m pytest -q
-# 100 passed
+# 101 passed
 ```
 
 | File | Coverage |
@@ -163,7 +165,7 @@ python -m pytest -q
 | `tests/test_mobile_normalization.py` | 40 parameterized mobile cases (AC1) plus a guard that the 8 required classes stay covered |
 | `tests/test_contact_api.py` | AC2 demotion + `demoted_contact_id`, AC3 `CRM_CONTACT_NO_CHANNEL`, AC4 lower-cased e-mail, membership rules, field rules |
 | `tests/test_contact_rules.py` | e-mail and name tables, the lead / de-duplication reuse seam, transaction atomicity, truncation and escaping of echoed input in error messages |
-| `tests/test_scope.py` | tenant scope is fail-closed: missing / partial / malformed headers, and the demo switch |
+| `tests/test_scope.py` | tenant scope is fail-closed: missing / blank / partial / malformed headers, plus a regression lock that no environment variable can supply a tenant |
 | `tests/test_server_smoke.py` | the real ASGI app boots and serves `/health` |
 
 The mobile table has 40 rows: 25 accepted and 15 rejected, and it covers
@@ -211,9 +213,10 @@ the local repository path to `<repo>` before writing).
 
 | File | Content |
 | --- | --- |
-| `evidence/pytest-quiet.log` | `python -m pytest -q` -> 100 passed, exit 0 |
-| `evidence/pytest-api-verbose.log` | 19 endpoint tests with names and PASSED markers |
-| `evidence/pytest-collect.log` | 100 node ids including `test_health_endpoint_responds_ok` |
+| `evidence/pytest-quiet.log` | `python -m pytest -q` -> 101 passed, exit 0 |
+| `evidence/pytest-api-verbose.log` | 20 endpoint tests with names and PASSED markers |
+| `evidence/pytest-collect.log` | 101 node ids including `test_health_endpoint_responds_ok` |
+| `evidence/scope.log` | tenant scope on the live app: no headers, blank headers, partial headers, bad UUID, and the retired bypass switch set - all rejected; `RESULT: OK` |
 | `evidence/safety.log` | hostile input echoed back truncated and escaped, `RESULT: OK` |
 | `evidence/mobile-cases.log` | all 40 mobile cases with expected and observed values |
 | `evidence/alembic-migration.log` | upgrade / downgrade transcript |

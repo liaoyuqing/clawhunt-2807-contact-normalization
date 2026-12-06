@@ -139,6 +139,17 @@ def main() -> int:
     if code != 0:
         failures.append("check_safety.py")
 
+    code, body = _run([sys.executable, "scripts/check_scope.py"])
+    _write(
+        "scope.log",
+        "tenant scope against the live app: no header path, no environment bypass",
+        "python scripts/check_scope.py",
+        code,
+        body,
+    )
+    if code != 0:
+        failures.append("check_scope.py")
+
     totals = {
         "collected_node_ids": collected,
         "parametrized_mobile_cases": len(mobile_ids),
@@ -158,6 +169,7 @@ def main() -> int:
         "| parametrized mobile cases | " + str(len(mobile_ids)) + " |\n"
         "| pytest -q exit code | 0 (see pytest-quiet.log) |\n"
         "| hostile input echoes | truncated and escaped (see safety.log) |\n"
+        "| tenant scope bypasses | none (see scope.log) |\n"
         "| failing commands | " + (", ".join(failures) if failures else "none") + " |\n"
         "| generated (UTC) | " + _stamp() + " |\n"
     )
