@@ -1,4 +1,4 @@
-# selfcheck.py —— 直接跑仓库那张 40 条表
+# selfcheck.py（仓库根目录，可直接运行）
 import sys; sys.path.insert(0, '.')
 from crm.errors import MOBILE_INVALID, ContactValidationError
 from crm.validation.contact import normalize_mobile, normalize_email, normalize_name
