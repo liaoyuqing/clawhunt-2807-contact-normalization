@@ -14,27 +14,27 @@ from crm.integrations.lead_sync import dedupe_key, prepare_lead
 from crm.validation.contact import normalize_contact, normalize_email, normalize_name
 
 EMAIL_CASES = [
-    ("trim-and-lower", "  Foo.Bar@Example.COM  ", "foo.bar@example.com"),
+    ("trim-and-lower", "  Contact.A@Example.TEST  ", "contact.a@example.test"),
     ("already-lower", "ops@member-space.test", "ops@member-space.test"),
-    ("plus-tag", "Sales+Leads@Example.COM", "sales+leads@example.com"),
-    ("subdomain", "A@Mail.Example.COM", "a@mail.example.com"),
-    ("underscore-local", "first_last@example.com", "first_last@example.com"),
+    ("plus-tag", "Sales+Leads@Example.TEST", "sales+leads@example.test"),
+    ("subdomain", "A@Mail.Example.TEST", "a@mail.example.test"),
+    ("underscore-local", "first_last@example.test", "first_last@example.test"),
     ("hyphen-domain", "x@my-company.example", "x@my-company.example"),
     ("no-at", "not-an-email", EMAIL_INVALID),
     ("two-at", "a@@b.example", EMAIL_INVALID),
     ("empty-domain", "user@", EMAIL_INVALID),
-    ("empty-local", "@example.com", EMAIL_INVALID),
-    ("space-inside", "user name@example.com", EMAIL_INVALID),
+    ("empty-local", "@example.test", EMAIL_INVALID),
+    ("space-inside", "user name@example.test", EMAIL_INVALID),
     ("no-tld", "user@example", EMAIL_INVALID),
     ("double-dot", "user@example..com", EMAIL_INVALID),
-    ("bad-domain-label", "user@-example.com", EMAIL_INVALID),
+    ("bad-domain-label", "user@-example.test", EMAIL_INVALID),
     ("numeric-tld", "user@example.123", EMAIL_INVALID),
-    ("too-long", "a" * 110 + "@example.com", EMAIL_INVALID),
+    ("too-long", "a" * 110 + "@example.test", EMAIL_INVALID),
 ]
 
 NAME_CASES = [
-    ("trim", "  Li Ming  ", "Li Ming"),
-    ("collapse", "Li     Ming", "Li Ming"),
+    ("trim", "  contact-b  ", "contact-b"),
+    ("collapse", "contact     b", "contact b"),
     ("single-char", "L", "L"),
     ("cjk", "\u5f20\u4e09", "\u5f20\u4e09"),
     ("with-digit-suffix", "\u674e\u56db 2", "\u674e\u56db 2"),
@@ -68,14 +68,14 @@ def test_normalize_name(case_id: str, raw: str, expected: str) -> None:
 
 
 def test_dedupe_key_is_stable_across_input_spellings() -> None:
-    a = dedupe_key(mobile="+86 138-0013-8000")
-    b = dedupe_key(mobile="0086 138 0013 8000")
-    c = dedupe_key(mobile="13800138000")
+    a = dedupe_key(mobile="+86 138-0000-0001")
+    b = dedupe_key(mobile="0086 138 0000 0001")
+    c = dedupe_key(mobile="13800000001")
     assert a == b == c
 
 
 def test_dedupe_key_is_stable_for_email_case() -> None:
-    assert dedupe_key(email="Ops@Example.COM") == dedupe_key(email="ops@example.com")
+    assert dedupe_key(email="Ops@Example.TEST") == dedupe_key(email="ops@example.test")
 
 
 def test_dedupe_key_rejects_payload_without_channel() -> None:
@@ -86,22 +86,22 @@ def test_dedupe_key_rejects_payload_without_channel() -> None:
 def test_prepare_lead_normalizes_and_adds_key() -> None:
     prepared = prepare_lead(
         {
-            "name": "  Wang   Fang ",
-            "mobile": "+86 (138) 0013-8090",
-            "email": "Wang.Fang@Example.COM",
+            "name": "  contact   c ",
+            "mobile": "+86 (138) 0000-0001",
+            "email": "Contact.C@Example.TEST",
             "member_identity": "staff",
         }
     )
-    assert prepared["name"] == "Wang Fang"
-    assert prepared["mobile"] == "+8613800138090"
-    assert prepared["email"] == "wang.fang@example.com"
+    assert prepared["name"] == "contact c"
+    assert prepared["mobile"] == "+8613800000001"
+    assert prepared["email"] == "contact.c@example.test"
     assert prepared["member_identity"] == "staff"
     assert len(prepared["dedupe_key"]) == 32
 
 
 def test_prepare_lead_surfaces_the_same_error_codes() -> None:
     with pytest.raises(ContactValidationError) as excinfo:
-        prepare_lead({"name": "Lead Person", "mobile": "0571-88888888"})
+        prepare_lead({"name": "lead person", "mobile": "0571-55500001"})
     assert excinfo.value.code == MOBILE_INVALID
 
 
@@ -122,7 +122,7 @@ def test_failed_second_primary_leaves_the_incumbent_primary(client, headers, com
         "/api/v1/crm/contacts",
         json={
             "name": "Atomic Incumbent",
-            "mobile": "13800138100",
+            "mobile": "13800000101",
             "member_identity": "primary",
             "company_id": company_id,
         },
@@ -133,7 +133,7 @@ def test_failed_second_primary_leaves_the_incumbent_primary(client, headers, com
         "/api/v1/crm/contacts",
         json={
             "name": "Atomic Rival",
-            "mobile": "0571-88888888",
+            "mobile": "0571-55500001",
             "member_identity": "primary",
             "company_id": company_id,
         },
@@ -150,7 +150,7 @@ def test_staff_with_company_does_not_touch_the_primary(client, headers, company_
         "/api/v1/crm/contacts",
         json={
             "name": "Untouched Primary",
-            "mobile": "13800138110",
+            "mobile": "13800000111",
             "member_identity": "primary",
             "company_id": company_id,
         },
@@ -161,7 +161,7 @@ def test_staff_with_company_does_not_touch_the_primary(client, headers, company_
         "/api/v1/crm/contacts",
         json={
             "name": "Just Staff",
-            "mobile": "13800138111",
+            "mobile": "13800000112",
             "member_identity": "staff",
             "company_id": company_id,
         },

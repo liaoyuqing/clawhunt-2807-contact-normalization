@@ -1,52 +1,52 @@
 command: python scripts/mobile_cases.py
 title: every parameterized mobile case with its expected outcome
-run_at: 2026-12-06T12:35:17Z
+run_at: 2026-12-06T12:54:50Z
 exit_code: 0
 ----- output -----
 total mobile cases: 40
 
 | # | class | input | expected | actual | result |
 | --- | --- | --- | --- | --- | --- |
-| 1 | spaces | '138 0013 8000' | +8613800138000 | +8613800138000 | pass |
-| 2 | spaces-full-width | '\u200b138\u30000013\u30008000' | +8613800138000 | +8613800138000 | pass |
-| 3 | hyphens | '138-0013-8000' | +8613800138000 | +8613800138000 | pass |
-| 4 | hyphens-parens-mixed | '(138) 0013-8000' | +8613800138000 | +8613800138000 | pass |
-| 5 | plus86-prefix | '+8613800138000' | +8613800138000 | +8613800138000 | pass |
-| 6 | plus86-spaced | '+86 138 0013 8000' | +8613800138000 | +8613800138000 | pass |
-| 7 | plus86-parens | '+86 (138) 0013-8000' | +8613800138000 | +8613800138000 | pass |
-| 8 | dial-0086 | '008613800138000' | +8613800138000 | +8613800138000 | pass |
-| 9 | dial-0086-spaced | '0086 138 0013 8000' | +8613800138000 | +8613800138000 | pass |
-| 10 | dial-0086-hyphen | '0086-138-0013-8000' | +8613800138000 | +8613800138000 | pass |
-| 11 | prefix-86 | '8613800138000' | +8613800138000 | +8613800138000 | pass |
-| 12 | prefix-86-spaced | '86 138 0013 8000' | +8613800138000 | +8613800138000 | pass |
-| 13 | plain-13x | '13800138000' | +8613800138000 | +8613800138000 | pass |
-| 14 | plain-15x | '15900001111' | +8615900001111 | +8615900001111 | pass |
-| 15 | plain-17x | '17012345678' | +8617012345678 | +8617012345678 | pass |
-| 16 | plain-19x | '19912345678' | +8619912345678 | +8619912345678 | pass |
-| 17 | plain-14x | '14512345678' | +8614512345678 | +8614512345678 | pass |
-| 18 | plain-16x | '16612345678' | +8616612345678 | +8616612345678 | pass |
-| 19 | plain-18x | '18812345678' | +8618812345678 | +8618812345678 | pass |
-| 20 | trimmed | '  13800138000  ' | +8613800138000 | +8613800138000 | pass |
-| 21 | foreign-number-us | '+1 415 555 0100' | +14155550100 | +14155550100 | pass |
-| 22 | foreign-number-uk | '+44 20 7946 0958' | +442079460958 | +442079460958 | pass |
-| 23 | foreign-number-jp | '+81-90-1234-5678' | +819012345678 | +819012345678 | pass |
+| 1 | spaces | '138 0000 0001' | +8613800000001 | +8613800000001 | pass |
+| 2 | spaces-full-width | '\u200b138\u30000000\u30000001' | +8613800000001 | +8613800000001 | pass |
+| 3 | hyphens | '138-0000-0001' | +8613800000001 | +8613800000001 | pass |
+| 4 | hyphens-parens-mixed | '(138) 0000-0001' | +8613800000001 | +8613800000001 | pass |
+| 5 | plus86-prefix | '+8613800000001' | +8613800000001 | +8613800000001 | pass |
+| 6 | plus86-spaced | '+86 138 0000 0001' | +8613800000001 | +8613800000001 | pass |
+| 7 | plus86-parens | '+86 (138) 0000-0001' | +8613800000001 | +8613800000001 | pass |
+| 8 | dial-0086 | '008613800000001' | +8613800000001 | +8613800000001 | pass |
+| 9 | dial-0086-spaced | '0086 138 0000 0001' | +8613800000001 | +8613800000001 | pass |
+| 10 | dial-0086-hyphen | '0086-138-0000-0001' | +8613800000001 | +8613800000001 | pass |
+| 11 | prefix-86 | '8613800000001' | +8613800000001 | +8613800000001 | pass |
+| 12 | prefix-86-spaced | '86 138 0000 0001' | +8613800000001 | +8613800000001 | pass |
+| 13 | plain-13x | '13800000001' | +8613800000001 | +8613800000001 | pass |
+| 14 | plain-15x | '15900000001' | +8615900000001 | +8615900000001 | pass |
+| 15 | plain-17x | '17000000001' | +8617000000001 | +8617000000001 | pass |
+| 16 | plain-19x | '19900000001' | +8619900000001 | +8619900000001 | pass |
+| 17 | plain-14x | '14500000001' | +8614500000001 | +8614500000001 | pass |
+| 18 | plain-16x | '16600000001' | +8616600000001 | +8616600000001 | pass |
+| 19 | plain-18x | '18800000001' | +8618800000001 | +8618800000001 | pass |
+| 20 | trimmed | '  13800000001  ' | +8613800000001 | +8613800000001 | pass |
+| 21 | foreign-number-us | '+1 202 555 0100' | +12025550100 | +12025550100 | pass |
+| 22 | foreign-number-uk | '+44 7700 900123' | +447700900123 | +447700900123 | pass |
+| 23 | foreign-number-jp | '+81-90-1234-0000' | +819012340000 | +819012340000 | pass |
 | 24 | foreign-number-sg-min | '+6580001234' | +6580001234 | +6580001234 | pass |
 | 25 | foreign-number-15-digits | '+123456789012345' | +123456789012345 | +123456789012345 | pass |
-| 26 | landline | '0571-88888888' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
-| 27 | landline-beijing | '010-65432100' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
-| 28 | landline-e164 | '+8657188888888' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
-| 29 | too-short | '1380013800' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
-| 30 | too-long | '138001380001' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
-| 31 | too-short-ten | '138001380' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
+| 26 | landline | '0571-55500001' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
+| 27 | landline-beijing | '010-55500002' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
+| 28 | landline-e164 | '+8657155500001' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
+| 29 | too-short | '1380000000' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
+| 30 | too-long | '138000000001' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
+| 31 | too-short-ten | '138000000' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
 | 32 | foreign-too-short | '+1234567' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
 | 33 | foreign-too-long | '+1234567890123456' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
-| 34 | prefix-86-wrong-body | '861380013800' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
-| 35 | letters | 'abc13800138000' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
-| 36 | letters-foreign | '+1 415 ABC 0100' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
+| 34 | prefix-86-wrong-body | '861380000000' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
+| 35 | letters | 'abc13800000001' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
+| 36 | letters-foreign | '+1 202 ABC 0100' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
 | 37 | empty | '' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
 | 38 | separators-only | '---' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
-| 39 | double-plus | '++8613800138000' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
-| 40 | plus-not-leading | '13800138000+86' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
+| 39 | double-plus | '++8613800000001' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
+| 40 | plus-not-leading | '13800000001+86' | CRM_MOBILE_INVALID | CRM_MOBILE_INVALID | pass |
 
 accepted cases: 25
 rejected cases: 15

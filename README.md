@@ -13,7 +13,7 @@ call are needed to reproduce any result in this repository.
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pytest -q                     # 93 tests, all green
+python -m pytest -q                     # 99 tests, all green
 python scripts/collect_evidence.py      # regenerates evidence/*.log
 python scripts/check_migration.py       # alembic upgrade head + downgrade base
 python -m crm                           # optional demo API on the default uvicorn port
@@ -40,21 +40,21 @@ it starts with no infrastructure.
 
 | Field | Input sample | Normalized result | Error code (HTTP) |
 | --- | --- | --- | --- |
-| mobile | `138 0013 8000` | `+8613800138000` | - |
-| mobile | `(138) 0013-8000` | `+8613800138000` | - |
-| mobile | `+86 138 0013 8000` | `+8613800138000` | - |
-| mobile | `0086-138-0013-8000` | `+8613800138000` | - |
-| mobile | `8613800138000` | `+8613800138000` | - |
-| mobile | `+1 415 555 0100` | `+14155550100` | - |
-| mobile | `0571-88888888` (landline) | rejected | `CRM_MOBILE_INVALID` (422) |
-| mobile | `1380013800` (10 digits) | rejected | `CRM_MOBILE_INVALID` (422) |
-| mobile | `138001380001` (12 digits) | rejected | `CRM_MOBILE_INVALID` (422) |
-| mobile | `abc13800138000` (letters) | rejected | `CRM_MOBILE_INVALID` (422) |
+| mobile | `138 0000 0001` | `+8613800000001` | - |
+| mobile | `(138) 0000-0001` | `+8613800000001` | - |
+| mobile | `+86 138 0000 0001` | `+8613800000001` | - |
+| mobile | `0086-138-0000-0001` | `+8613800000001` | - |
+| mobile | `8613800000001` | `+8613800000001` | - |
+| mobile | `+1 202 555 0100` | `+12025550100` | - |
+| mobile | `0571-55500001` (landline) | rejected | `CRM_MOBILE_INVALID` (422) |
+| mobile | `1380000000` (10 digits) | rejected | `CRM_MOBILE_INVALID` (422) |
+| mobile | `138000000001` (12 digits) | rejected | `CRM_MOBILE_INVALID` (422) |
+| mobile | `abc13800000001` (letters) | rejected | `CRM_MOBILE_INVALID` (422) |
 | mobile | `+1234567` (7 digits) | rejected | `CRM_MOBILE_INVALID` (422) |
-| email | `  Zhang.San@Example.COM  ` | `zhang.san@example.com` | - |
+| email | `  Contact.A@Example.TEST  ` | `contact.a@example.test` | - |
 | email | `user@example` (no TLD) | rejected | `CRM_EMAIL_INVALID` (422) |
 | email | 121+ characters | rejected | `CRM_EMAIL_INVALID` (422) |
-| name | `  Zhang    San  ` | `Zhang San` | - |
+| name | `  contact   a  ` | `contact a` | - |
 | name | `123456` (all digits) | rejected | `CRM_NAME_INVALID` (422) |
 | name | 51 characters | rejected | `CRM_NAME_INVALID` (422) |
 | contact | `mobile` and `email` both empty | rejected | `CRM_CONTACT_NO_CHANNEL` (422) |
@@ -109,10 +109,23 @@ Errors always use the same envelope:
 {"error": {"code": "CRM_CONTACT_NO_CHANNEL", "message": "mobile and email must not both be empty", "field": "mobile"}}
 ```
 
-Tenant scope (`org_id`, `site_id`, acting user) is read from the `X-Org-Id`,
-`X-Site-Id` and `X-Actor` headers with development defaults, so the slice runs
-without an identity provider. In the integrated platform these values come from
-the verified token; that is the single header seam to replace.
+### Tenant scope is fail-closed
+
+`crm/deps.py::get_scope` resolves `org_id`, `site_id` and the acting user from
+the `X-Org-Id`, `X-Site-Id` and `X-Actor` headers that the gateway injects after
+it verifies the caller token. It never invents a tenant:
+
+| Request | Result |
+| --- | --- |
+| no `X-Org-Id` / `X-Site-Id` | `401 CRM_SCOPE_REQUIRED` (the response names the missing header) |
+| header present but not a UUID | `401 CRM_SCOPE_INVALID` |
+| both headers valid | request proceeds in that tenant |
+| both headers missing **and** `CRM_ALLOW_DEMO_SCOPE=1` | development defaults are used |
+
+`CRM_ALLOW_DEMO_SCOPE` is a demo switch only. It is off by default so a
+misconfigured deployment fails closed instead of silently writing into a shared
+tenant. The test fixtures send the headers explicitly; the demo server can be
+started with the switch on for a quick manual look.
 
 ## Reuse from leads and de-duplication
 
@@ -121,10 +134,10 @@ the verified token; that is the single header seam to replace.
 ```python
 from crm.integrations.lead_sync import prepare_lead, dedupe_key
 
-prepare_lead({"name": "  Wang   Fang ", "mobile": "+86 (138) 0013-8090"})
-# -> {"name": "Wang Fang", "mobile": "+8613800138090", ..., "dedupe_key": "..."}
+prepare_lead({"name": "  contact   c ", "mobile": "+86 (138) 0000-0001"})
+# -> {"name": "contact-c", "mobile": "+8613800000091", ..., "dedupe_key": "..."}
 
-dedupe_key(mobile="+86 138-0013-8000") == dedupe_key(mobile="13800138000")  # True
+dedupe_key(mobile="+86 138-0000-0001") == dedupe_key(mobile="13800000001")  # True
 ```
 
 Because both spellings collapse to the same E.164 value, the de-duplication
@@ -134,7 +147,7 @@ matcher sees one key instead of two.
 
 ```bash
 python -m pytest -q
-# 93 passed
+# 99 passed
 ```
 
 | File | Coverage |
@@ -142,6 +155,7 @@ python -m pytest -q
 | `tests/test_mobile_normalization.py` | 40 parameterized mobile cases (AC1) plus a guard that the 8 required classes stay covered |
 | `tests/test_contact_api.py` | AC2 demotion + `demoted_contact_id`, AC3 `CRM_CONTACT_NO_CHANNEL`, AC4 lower-cased e-mail, membership rules, field rules |
 | `tests/test_contact_rules.py` | e-mail and name tables, the lead / de-duplication reuse seam, transaction atomicity |
+| `tests/test_scope.py` | tenant scope is fail-closed: missing / partial / malformed headers, and the demo switch |
 | `tests/test_server_smoke.py` | the real ASGI app boots and serves `/health` |
 
 The mobile table has 40 rows: 25 accepted and 15 rejected, and it covers
@@ -169,6 +183,21 @@ the migration can be verified without a server; its output is in
 No credential is stored in this repository: the URL comes from the environment,
 `alembic.ini` leaves `sqlalchemy.url` empty, and `.gitignore` excludes local
 databases and virtual environments.
+
+## Data and anonymization
+
+Everything in this repository is constructed for the test suite:
+
+* names are labels such as `contact a`, `contact b`, `demo member co`;
+* e-mail addresses use the reserved `.test` TLD (`contact.a@example.test`);
+* mainland mobile samples live in the `138 0000 000x` block and foreign samples
+  in the reserved `+1 202 555 01xx` and `+44 7700 9001xx` ranges;
+* landline samples use `0571-5550 000x`.
+
+`evidence/` contains command transcripts only: the command line, the exit code,
+pytest node ids and counters. No real personal data, no customer name and no
+machine-specific path appear in the logs (`scripts/collect_evidence.py` rewrites
+the local repository path to `<repo>` before writing).
 
 ## Evidence
 

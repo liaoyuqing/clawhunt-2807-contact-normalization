@@ -6,7 +6,7 @@ module is that consumer. It shows the two reuse patterns:
 
 1. normalize a raw lead payload before it becomes a contact;
 2. build the de-duplication key from the normalized values so that
-   "+86 138-0013-8000" and "13800138000" hash to the same bucket.
+   "+86 138-0000-0001" and "13800000001" hash to the same bucket.
 
 No network access; all work is pure in-process computation.
 """

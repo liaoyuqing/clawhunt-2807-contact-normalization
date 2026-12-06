@@ -42,7 +42,7 @@ def test_create_with_blank_channels_returns_422_no_channel(client, headers):
 
 
 def test_patch_clearing_both_channels_returns_422_no_channel(client, headers):
-    created = _create(client, headers, name="Clear Me", mobile="13800138000")
+    created = _create(client, headers, name="Clear Me", mobile="13800000001")
     assert created.status_code == 201, created.text
     contact_id = created.json()["contact"]["id"]
     response = _patch(client, headers, contact_id, mobile="", email="")
@@ -51,7 +51,7 @@ def test_patch_clearing_both_channels_returns_422_no_channel(client, headers):
 
 
 def test_email_only_contact_is_allowed(client, headers):
-    response = _create(client, headers, name="Email Only", email="only.mail@example.com")
+    response = _create(client, headers, name="Email Only", email="contact-d@example.test")
     assert response.status_code == 201
     assert response.json()["contact"]["mobile"] is None
 
@@ -63,23 +63,23 @@ def test_mixed_case_email_is_stored_lowercase(client, headers):
     response = _create(client,
         headers,
         name="Case Person",
-        email="  Zhang.San@Example.COM  ",
+        email="  Contact.A@Example.TEST  ",
     )
     assert response.status_code == 201, response.text
     contact = response.json()["contact"]
-    assert contact["email"] == "zhang.san@example.com"
+    assert contact["email"] == "contact.a@example.test"
 
     fetched = client.get(CONTACTS + "/" + contact["id"], headers=headers)
     assert fetched.status_code == 200
-    assert fetched.json()["email"] == "zhang.san@example.com"
+    assert fetched.json()["email"] == "contact.a@example.test"
 
 
 def test_mixed_case_email_on_patch_is_stored_lowercase(client, headers):
-    created = _create(client, headers, name="Case Patch", mobile="13800138001")
+    created = _create(client, headers, name="Case Patch", mobile="13800000002")
     contact_id = created.json()["contact"]["id"]
-    response = _patch(client, headers, contact_id, email="MiXeD.CaSe@Example.ORG")
+    response = _patch(client, headers, contact_id, email="MiXeD.CaSe@Example.TEST")
     assert response.status_code == 200, response.text
-    assert response.json()["contact"]["email"] == "mixed.case@example.org"
+    assert response.json()["contact"]["email"] == "mixed.case@example.test"
 
 
 def test_email_longer_than_120_is_rejected(client, headers):
@@ -87,7 +87,7 @@ def test_email_longer_than_120_is_rejected(client, headers):
     response = _create(client,
         headers,
         name="Long Mail",
-        email=long_local + "@example.com",
+        email=long_local + "@example.test",
     )
     assert response.status_code == 422
     assert response.json()["error"]["code"] == EMAIL_INVALID
@@ -100,7 +100,7 @@ def test_second_primary_demotes_the_first_and_returns_demoted_id(client, headers
     first = _create(client,
         headers,
         name="Primary One",
-        mobile="13800138010",
+        mobile="13800000011",
         member_identity="primary",
         company_id=company_id,
     )
@@ -112,7 +112,7 @@ def test_second_primary_demotes_the_first_and_returns_demoted_id(client, headers
     second = _create(client,
         headers,
         name="Primary Two",
-        mobile="13800138011",
+        mobile="13800000012",
         member_identity="primary",
         company_id=company_id,
     )
@@ -130,14 +130,14 @@ def test_patch_to_primary_demotes_the_incumbent(client, headers, company_id):
     incumbent = _create(client,
         headers,
         name="Incumbent",
-        mobile="13800138020",
+        mobile="13800000021",
         member_identity="primary",
         company_id=company_id,
     ).json()["contact"]
     staff = _create(client,
         headers,
         name="Promoted Staff",
-        mobile="13800138021",
+        mobile="13800000022",
         member_identity="staff",
         company_id=company_id,
     ).json()["contact"]
@@ -154,7 +154,7 @@ def test_primary_moved_to_another_company_is_locked(client, headers, company_id,
     primary = _create(client,
         headers,
         name="Locked Primary",
-        mobile="13800138030",
+        mobile="13800000031",
         member_identity="primary",
         company_id=company_id,
     )
@@ -174,14 +174,14 @@ def test_handover_then_move_is_allowed(client, headers, company_id, other_compan
     primary = _create(client,
         headers,
         name="Handover Primary",
-        mobile="13800138040",
+        mobile="13800000041",
         member_identity="primary",
         company_id=company_id,
     ).json()["contact"]
     successor = _create(client,
         headers,
         name="Successor",
-        mobile="13800138041",
+        mobile="13800000042",
         member_identity="staff",
         company_id=company_id,
     ).json()["contact"]
@@ -203,14 +203,14 @@ def test_primary_and_staff_require_company(client, headers):
                 response = _create(client,
                     headers,
                     name="No Company " + identity,
-                    mobile="13800138050",
+                    mobile="13800000051",
                     member_identity=identity,
                 )
             else:
                 created = _create(client,
                     headers,
                     name="No Company patch " + identity,
-                    mobile="13800138051",
+                    mobile="13800000052",
                 ).json()["contact"]
                 response = _patch(client, headers, created["id"], member_identity=identity)
             assert response.status_code == 422, (identity, verb, response.text)
@@ -218,7 +218,7 @@ def test_primary_and_staff_require_company(client, headers):
 
 
 def test_customer_identity_does_not_need_company(client, headers):
-    response = _create(client, headers, name="Plain Customer", mobile="13800138060")
+    response = _create(client, headers, name="Plain Customer", mobile="13800000061")
     assert response.status_code == 201
     assert response.json()["contact"]["member_identity"] == "customer"
 
@@ -227,24 +227,24 @@ def test_customer_identity_does_not_need_company(client, headers):
 
 
 def test_landline_mobile_is_rejected_on_create(client, headers):
-    response = _create(client, headers, name="Landline", mobile="0571-88888888")
+    response = _create(client, headers, name="Landline", mobile="0571-55500001")
     assert response.status_code == 422
     assert response.json()["error"]["code"] == MOBILE_INVALID
 
 
 def test_mobile_is_normalized_on_create_and_patch(client, headers):
-    created = _create(client, headers, name="Format Me", mobile="+86 138-0013-8070")
+    created = _create(client, headers, name="Format Me", mobile="+86 138-0000-0001")
     assert created.status_code == 201
-    assert created.json()["contact"]["mobile"] == "+8613800138070"
+    assert created.json()["contact"]["mobile"] == "+8613800000001"
     contact_id = created.json()["contact"]["id"]
 
-    patched = _patch(client, headers, contact_id, mobile="0086 138 0013 8071")
+    patched = _patch(client, headers, contact_id, mobile="0086 138 0000 0001")
     assert patched.status_code == 200
-    assert patched.json()["contact"]["mobile"] == "+8613800138071"
+    assert patched.json()["contact"]["mobile"] == "+8613800000001"
 
 
 def test_digit_only_name_is_rejected_on_both_paths(client, headers):
-    response = _create(client, headers, name="123456", mobile="13800138080")
+    response = _create(client, headers, name="123456", mobile="13800000081")
     assert response.status_code == 422
     assert response.json()["error"]["code"] == NAME_INVALID
 
@@ -257,15 +257,15 @@ def test_digit_only_name_is_rejected_on_both_paths(client, headers):
 def test_name_is_trimmed_and_whitespace_collapsed(client, headers):
     response = _create(client,
         headers,
-        name="  Zhang    San  ",
-        mobile="13800138090",
+        name="  contact   a  ",
+        mobile="13800000091",
     )
     assert response.status_code == 201
-    assert response.json()["contact"]["name"] == "Zhang San"
+    assert response.json()["contact"]["name"] == "contact a"
 
 
 def test_name_longer_than_50_is_rejected(client, headers):
-    response = _create(client, headers, name="N" * 51, mobile="13800138091")
+    response = _create(client, headers, name="N" * 51, mobile="13800000092")
     assert response.status_code == 422
     assert response.json()["error"]["code"] == NAME_INVALID
 
