@@ -178,7 +178,7 @@ with the observed result per row.
 ## Offline self-check
 
 `selfcheck.py` lives in the repository root and replays the same 40-row mobile
-table without pytest, so the acceptance criterion can be verified offline:
+table in one command, so the acceptance criterion can be verified offline:
 
 ```bash
 pip install -r requirements.txt -r requirements-dev.txt
