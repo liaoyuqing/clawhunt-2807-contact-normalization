@@ -1,8 +1,8 @@
 command: python -m pytest -q
 title: full suite, quiet mode
-run_at: 2026-12-06T17:38:29Z
+run_at: 2026-12-06T18:12:19Z
 exit_code: 0
 ----- output -----
 ........................................................................ [ 68%]
 .................................                                        [100%]
-105 passed in 2.06s
+105 passed in 4.68s

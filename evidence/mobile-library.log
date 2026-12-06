@@ -1,6 +1,6 @@
 command: python -m pytest -v tests/test_mobile_library.py
 title: optional number library: valid / rejected / absent, no install, no network
-run_at: 2026-12-06T17:38:51Z
+run_at: 2026-12-06T18:13:00Z
 exit_code: 0
 ----- output -----
 ============================= test session starts =============================
@@ -19,4 +19,4 @@ tests/test_mobile_library.py::test_library_rejection_falls_back_to_builtin_rules
 tests/test_mobile_library.py::test_absent_library_keeps_builtin_behaviour PASSED [ 75%]
 tests/test_mobile_library.py::test_adapter_never_reaches_the_network PASSED [100%]
 
-============================== 4 passed in 0.91s ==============================
+============================== 4 passed in 1.52s ==============================

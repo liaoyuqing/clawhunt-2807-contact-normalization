@@ -181,13 +181,14 @@ with the observed result per row.
 table in one command, so the acceptance criterion can be verified offline:
 
 ```bash
-pip install -r requirements.txt -r requirements-dev.txt
+pip install -r requirements.txt
 python selfcheck.py
 # SELFCHECK OK: 40 cases, 25 accepted, 15 rejected
 ```
 
-It needs `requirements-dev.txt` because `tests/test_mobile_normalization.py`
-imports pytest at module level.
+Only the runtime requirements are needed: the script reads `MOBILE_CASES` and
+`AC1_EIGHT_CLASSES` from `crm/mobile_cases.py`, which imports nothing but
+`crm.errors`. It never imports a test module, so pytest is not required.
 
 ## Database and migrations
 

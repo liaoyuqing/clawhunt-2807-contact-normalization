@@ -12,11 +12,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from crm.errors import MOBILE_INVALID  # noqa: E402
+from crm.mobile_cases import AC1_EIGHT_CLASSES, MOBILE_CASES  # noqa: E402
 from crm.validation.contact import normalize_mobile  # noqa: E402
-from tests.test_mobile_normalization import (  # noqa: E402
-    AC1_EIGHT_CLASSES,
-    MOBILE_CASES,
-)
 
 
 def main() -> int:

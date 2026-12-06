@@ -2,7 +2,7 @@
 import sys; sys.path.insert(0, '.')
 from crm.errors import MOBILE_INVALID, ContactValidationError
 from crm.validation.contact import normalize_mobile, normalize_email, normalize_name
-from tests.test_mobile_normalization import MOBILE_CASES, AC1_EIGHT_CLASSES
+from crm.mobile_cases import MOBILE_CASES, AC1_EIGHT_CLASSES
 
 accepted = rejected = 0
 for case_id, raw, expected in MOBILE_CASES:

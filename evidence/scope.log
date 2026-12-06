@@ -1,6 +1,6 @@
 command: python scripts/check_scope.py
 title: tenant scope against the live app: no header path, no environment bypass
-run_at: 2026-12-06T17:38:46Z
+run_at: 2026-12-06T18:12:52Z
 exit_code: 0
 ----- output -----
 no headers -> 401 CRM_SCOPE_REQUIRED
