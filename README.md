@@ -13,7 +13,7 @@ call are needed to reproduce any result in this repository.
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pytest -q                     # 99 tests, all green
+python -m pytest -q                     # 100 tests, all green
 python scripts/collect_evidence.py      # regenerates evidence/*.log
 python scripts/check_migration.py       # alembic upgrade head + downgrade base
 python -m crm                           # optional demo API on the default uvicorn port
