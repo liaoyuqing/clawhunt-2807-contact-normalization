@@ -1,6 +1,6 @@
 command: python scripts/check_migration.py
 title: alembic upgrade head then downgrade base on a temporary SQLite file
-run_at: 2026-12-06T13:02:48Z
+run_at: 2026-12-06T13:21:55Z
 exit_code: 0
 ----- output -----
 $ alembic upgrade head

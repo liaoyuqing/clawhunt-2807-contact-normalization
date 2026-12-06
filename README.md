@@ -50,6 +50,7 @@ it starts with no infrastructure.
 | mobile | `1380000000` (10 digits) | rejected | `CRM_MOBILE_INVALID` (422) |
 | mobile | `138000000001` (12 digits) | rejected | `CRM_MOBILE_INVALID` (422) |
 | mobile | `abc13800000001` (letters) | rejected | `CRM_MOBILE_INVALID` (422) |
+| mobile | `138 0000 0000` (second digit 0) | rejected | `CRM_MOBILE_INVALID` (422) |
 | mobile | `+1234567` (7 digits) | rejected | `CRM_MOBILE_INVALID` (422) |
 | email | `  Contact.A@Example.TEST  ` | `contact.a@example.test` | - |
 | email | `user@example` (no TLD) | rejected | `CRM_EMAIL_INVALID` (422) |
@@ -78,6 +79,10 @@ it starts with no infrastructure.
 6. No library is required: the rules are plain regular expressions and string
    handling. `phonenumbers` is not used, so behavior is identical on every
    machine and fully offline.
+7. An echoed value in an error message is rendered through `_brief`: it is
+   `repr`-escaped and cut to 40 characters plus a `(+N chars)` suffix, so a
+   hostile 5000-character payload can neither inflate the response body nor
+   smuggle a raw newline into it.
 
 ### Membership rules in detail
 
@@ -124,7 +129,10 @@ it verifies the caller token. It never invents a tenant:
 
 `CRM_ALLOW_DEMO_SCOPE` is a demo switch only. It is off by default so a
 misconfigured deployment fails closed instead of silently writing into a shared
-tenant. The test fixtures send the headers explicitly; the demo server can be
+tenant. Only the exact values `1`, `true`, `yes` or `on` enable it, and an
+explicit header always wins over the defaults. Production deployments should
+not set the variable at all - drop it at the gateway so the process never sees
+it. The test fixtures send the headers explicitly; the demo server can be
 started with the switch on for a quick manual look.
 
 ## Reuse from leads and de-duplication
@@ -147,14 +155,14 @@ matcher sees one key instead of two.
 
 ```bash
 python -m pytest -q
-# 99 passed
+# 100 passed
 ```
 
 | File | Coverage |
 | --- | --- |
 | `tests/test_mobile_normalization.py` | 40 parameterized mobile cases (AC1) plus a guard that the 8 required classes stay covered |
 | `tests/test_contact_api.py` | AC2 demotion + `demoted_contact_id`, AC3 `CRM_CONTACT_NO_CHANNEL`, AC4 lower-cased e-mail, membership rules, field rules |
-| `tests/test_contact_rules.py` | e-mail and name tables, the lead / de-duplication reuse seam, transaction atomicity |
+| `tests/test_contact_rules.py` | e-mail and name tables, the lead / de-duplication reuse seam, transaction atomicity, truncation and escaping of echoed input in error messages |
 | `tests/test_scope.py` | tenant scope is fail-closed: missing / partial / malformed headers, and the demo switch |
 | `tests/test_server_smoke.py` | the real ASGI app boots and serves `/health` |
 
@@ -203,9 +211,10 @@ the local repository path to `<repo>` before writing).
 
 | File | Content |
 | --- | --- |
-| `evidence/pytest-quiet.log` | `python -m pytest -q` -> 93 passed, exit 0 |
+| `evidence/pytest-quiet.log` | `python -m pytest -q` -> 100 passed, exit 0 |
 | `evidence/pytest-api-verbose.log` | 19 endpoint tests with names and PASSED markers |
-| `evidence/pytest-collect.log` | 92 node ids + `test_health_endpoint_responds_ok` |
+| `evidence/pytest-collect.log` | 100 node ids including `test_health_endpoint_responds_ok` |
+| `evidence/safety.log` | hostile input echoed back truncated and escaped, `RESULT: OK` |
 | `evidence/mobile-cases.log` | all 40 mobile cases with expected and observed values |
 | `evidence/alembic-migration.log` | upgrade / downgrade transcript |
 | `evidence/totals.json` | machine-readable counts used in the delivery text |

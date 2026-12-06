@@ -11,7 +11,12 @@ from crm.errors import (
     ContactValidationError,
 )
 from crm.integrations.lead_sync import dedupe_key, prepare_lead
-from crm.validation.contact import normalize_contact, normalize_email, normalize_name
+from crm.validation.contact import (
+    normalize_contact,
+    normalize_email,
+    normalize_mobile,
+    normalize_name,
+)
 
 EMAIL_CASES = [
     ("trim-and-lower", "  Contact.A@Example.TEST  ", "contact.a@example.test"),
@@ -172,3 +177,24 @@ def test_staff_with_company_does_not_touch_the_primary(client, headers, company_
 
     reread = client.get("/api/v1/crm/contacts/" + primary["id"], headers=headers)
     assert reread.json()["member_identity"] == "primary"
+
+# ---------------------------------------------- error-message hygiene (safety)
+
+
+def test_error_message_truncates_and_escapes_input() -> None:
+    """An echoed input must not bloat the body or forge a log line."""
+    hostile = "1" + ("a" * 5000)
+    with pytest.raises(ContactValidationError) as excinfo:
+        normalize_mobile(hostile)
+    message = excinfo.value.message
+    assert len(message) < 200
+    assert hostile not in message
+    assert "chars)" in message
+
+    control = "1380000\n0001\x00tail"
+    with pytest.raises(ContactValidationError) as escaped:
+        normalize_mobile(control)
+    escaped_message = escaped.value.message
+    assert "\n" not in escaped_message.replace("\\n", "")
+    assert "\x00" not in escaped_message
+    assert "\\n" in escaped_message or "\\x00" in escaped_message

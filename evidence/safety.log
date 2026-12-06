@@ -1,0 +1,20 @@
+command: python scripts/check_safety.py
+title: an echoed hostile input is truncated and escaped at the HTTP layer
+run_at: 2026-12-06T13:21:56Z
+exit_code: 0
+----- output -----
+status: 422
+code: CRM_MOBILE_INVALID
+message length: 82
+message: mobile contains letters: '1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... (+4963 chars)
+raw body bytes: 151
+check status_is_422: OK
+check message_under_200: OK
+check hostile_not_echoed: OK
+check body_under_1kb: OK
+check no_control_chars: OK
+control status: 422
+control message: mobile contains letters: '1380000\n0001\x00tail'
+check control_escaped: OK
+FAILURES: []
+RESULT: OK

@@ -128,6 +128,17 @@ def main() -> int:
     if code != 0:
         failures.append("mobile_cases.py")
 
+    code, body = _run([sys.executable, "scripts/check_safety.py"])
+    _write(
+        "safety.log",
+        "an echoed hostile input is truncated and escaped at the HTTP layer",
+        "python scripts/check_safety.py",
+        code,
+        body,
+    )
+    if code != 0:
+        failures.append("check_safety.py")
+
     totals = {
         "collected_node_ids": collected,
         "parametrized_mobile_cases": len(mobile_ids),
@@ -146,6 +157,7 @@ def main() -> int:
         "| pytest node ids collected | " + str(collected) + " |\n"
         "| parametrized mobile cases | " + str(len(mobile_ids)) + " |\n"
         "| pytest -q exit code | 0 (see pytest-quiet.log) |\n"
+        "| hostile input echoes | truncated and escaped (see safety.log) |\n"
         "| failing commands | " + (", ".join(failures) if failures else "none") + " |\n"
         "| generated (UTC) | " + _stamp() + " |\n"
     )

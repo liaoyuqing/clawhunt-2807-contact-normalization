@@ -87,6 +87,24 @@ def _clean_str(value: Any, field_name: str) -> str:
     return value.strip()
 
 
+BRIEF_LIMIT = 40
+
+
+def _brief(value: Any, limit: int = BRIEF_LIMIT) -> str:
+    """Render an untrusted input for an error message.
+
+    Callers echo the offending value back to the client, so the value has to
+    be shortened and escaped first: a 5000-character payload must not inflate
+    the response body, and a newline or a NUL must not survive as a raw
+    character that could forge a log line.
+    """
+    text = repr(value)
+    if len(text) <= limit:
+        return text
+    hidden = len(text) - limit
+    return text[:limit] + "... (+" + str(hidden) + " chars)"
+
+
 # ------------------------------------------------------------------ mobile
 
 
@@ -94,7 +112,7 @@ def _mainland(digits: str, original: str) -> str:
     if not MAINLAND_MOBILE.match(digits):
         raise _fail(
             MOBILE_INVALID,
-            "not a valid Chinese mainland mobile number: " + repr(original),
+            "not a valid Chinese mainland mobile number: " + _brief(original),
             "mobile",
         )
     return E164_CN_PREFIX + digits
@@ -108,7 +126,7 @@ def normalize_mobile(raw: Any) -> str:
 
     if _LETTERS.search(original):
         raise _fail(
-            MOBILE_INVALID, "mobile contains letters: " + repr(original), "mobile"
+            MOBILE_INVALID, "mobile contains letters: " + _brief(original), "mobile"
         )
 
     compact = _PHONE_SEPARATORS.sub("", original)
@@ -118,7 +136,7 @@ def normalize_mobile(raw: Any) -> str:
     if compact.count("+") > 1 or ("+" in compact and not compact.startswith("+")):
         raise _fail(
             MOBILE_INVALID,
-            "malformed international prefix: " + repr(original),
+            "malformed international prefix: " + _brief(original),
             "mobile",
         )
 
@@ -127,13 +145,13 @@ def normalize_mobile(raw: Any) -> str:
         if not _DIGITS_ONLY.match(digits):
             raise _fail(
                 MOBILE_INVALID,
-                "mobile has non-digit characters: " + repr(original),
+                "mobile has non-digit characters: " + _brief(original),
                 "mobile",
             )
         if not (INTL_MIN_DIGITS <= len(digits) <= INTL_MAX_DIGITS):
             raise _fail(
                 MOBILE_INVALID,
-                "international number length out of range: " + repr(original),
+                "international number length out of range: " + _brief(original),
                 "mobile",
             )
         if len(digits) == 13 and digits.startswith("86"):
@@ -143,7 +161,7 @@ def normalize_mobile(raw: Any) -> str:
     if not _DIGITS_ONLY.match(compact):
         raise _fail(
             MOBILE_INVALID,
-            "mobile has non-digit characters: " + repr(original),
+            "mobile has non-digit characters: " + _brief(original),
             "mobile",
         )
 
@@ -158,7 +176,7 @@ def normalize_mobile(raw: Any) -> str:
 
     raise _fail(
         MOBILE_INVALID,
-        "unsupported length or landline for mobile: " + repr(original),
+        "unsupported length or landline for mobile: " + _brief(original),
         "mobile",
     )
 
