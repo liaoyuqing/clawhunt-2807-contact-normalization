@@ -1,0 +1,19 @@
+command: python scripts/check_migration.py
+title: alembic upgrade head then downgrade base on a temporary SQLite file
+run_at: 2026-12-06T12:35:17Z
+exit_code: 0
+----- output -----
+$ alembic upgrade head
+  INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+  INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+  INFO  [alembic.runtime.migration] Running upgrade  -> 0001_crm_contact, crm_company and crm_contact with the one-primary-per-company index.
+  exit=0
+tables after upgrade: alembic_version, crm_company, crm_contact
+indexes after upgrade: ix_crm_company_org_id, ix_crm_company_site_id, ix_crm_contact_email, ix_crm_contact_mobile, ix_crm_contact_org_id, ix_crm_contact_site_id, uq_crm_contact_primary_per_company
+$ alembic downgrade base
+  INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+  INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+  INFO  [alembic.runtime.migration] Running downgrade 0001_crm_contact -> , crm_company and crm_contact with the one-primary-per-company index.
+  exit=0
+tables after downgrade: alembic_version
+RESULT: OK

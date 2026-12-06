@@ -1,0 +1,37 @@
+command: python -m pytest -v tests/test_contact_api.py
+title: API tests covering AC2, AC3, AC4
+run_at: 2026-12-06T12:35:12Z
+exit_code: 0
+----- output -----
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0 -- python
+cachedir: .pytest_cache
+hypothesis profile 'default'
+metadata: {'Python': '3.11.9', 'Platform': 'Windows-10-10.0.26300-SP0', 'Packages': {'pytest': '8.4.2', 'pluggy': '1.7.0'}, 'Plugins': {'hypothesis': '6.170.27', 'asyncio': '1.5.0', 'cov': '6.0.0', 'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0', 'timeout': '2.3.1', 'xdist': '3.6.1', 'Faker': '40.69.0', 'anyio': '4.15.1', 'hydra-core': '1.3.2', 'typeguard': '4.5.2'}, 'JAVA_HOME': '<path>
+rootdir: <repo>
+configfile: pytest.ini
+plugins: hypothesis-6.170.27, asyncio-1.5.0, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, timeout-2.3.1, xdist-3.6.1, Faker-40.69.0, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 19 items
+
+tests/test_contact_api.py::test_create_without_channel_returns_422_no_channel PASSED [  5%]
+tests/test_contact_api.py::test_create_with_blank_channels_returns_422_no_channel PASSED [ 10%]
+tests/test_contact_api.py::test_patch_clearing_both_channels_returns_422_no_channel PASSED [ 15%]
+tests/test_contact_api.py::test_email_only_contact_is_allowed PASSED     [ 21%]
+tests/test_contact_api.py::test_mixed_case_email_is_stored_lowercase PASSED [ 26%]
+tests/test_contact_api.py::test_mixed_case_email_on_patch_is_stored_lowercase PASSED [ 31%]
+tests/test_contact_api.py::test_email_longer_than_120_is_rejected PASSED [ 36%]
+tests/test_contact_api.py::test_second_primary_demotes_the_first_and_returns_demoted_id PASSED [ 42%]
+tests/test_contact_api.py::test_patch_to_primary_demotes_the_incumbent PASSED [ 47%]
+tests/test_contact_api.py::test_primary_moved_to_another_company_is_locked PASSED [ 52%]
+tests/test_contact_api.py::test_handover_then_move_is_allowed PASSED     [ 57%]
+tests/test_contact_api.py::test_primary_and_staff_require_company PASSED [ 63%]
+tests/test_contact_api.py::test_customer_identity_does_not_need_company PASSED [ 68%]
+tests/test_contact_api.py::test_landline_mobile_is_rejected_on_create PASSED [ 73%]
+tests/test_contact_api.py::test_mobile_is_normalized_on_create_and_patch PASSED [ 78%]
+tests/test_contact_api.py::test_digit_only_name_is_rejected_on_both_paths PASSED [ 84%]
+tests/test_contact_api.py::test_name_is_trimmed_and_whitespace_collapsed PASSED [ 89%]
+tests/test_contact_api.py::test_name_longer_than_50_is_rejected PASSED   [ 94%]
+tests/test_contact_api.py::test_unknown_contact_returns_404 PASSED       [100%]
+
+============================= 19 passed in 0.94s ==============================
