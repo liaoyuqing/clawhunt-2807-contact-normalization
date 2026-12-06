@@ -2,15 +2,17 @@
 
 Usage:
 
+    export CRM_DEMO_BASE_URL=<scheme and host of a running instance>
     export CRM_DEMO_ORG_ID=<uuid of a company you created>
     export CRM_DEMO_SITE_ID=<uuid of the site>
-    python scripts/demo_requests.py [--base-url http://127.0.0.1:8000]
+    python scripts/demo_requests.py
 
-Both variables are required. When either one is missing the script exits with
-code 2 and prints what is missing - it deliberately has no default tenant, so
-it can never turn into an implicit fallback. The scope lives in this script
-only: the service under test still resolves the tenant from the X-Org-Id and
-X-Site-Id request headers and rejects anything else with 401.
+All variables are required. When any one is missing the script exits with code
+2 and prints what is missing - it deliberately has no default tenant and no
+default address, so it can never turn into an implicit fallback. The scope
+lives in this script only: the service under test still resolves the tenant
+from the X-Org-Id and X-Site-Id request headers and rejects anything else
+with 401.
 """
 from __future__ import annotations
 
@@ -20,22 +22,25 @@ import sys
 import urllib.error
 import urllib.request
 
+ENV_BASE = "CRM_DEMO_BASE_URL"
 ENV_ORG = "CRM_DEMO_ORG_ID"
 ENV_SITE = "CRM_DEMO_SITE_ID"
-DEFAULT_BASE = "http://127.0.0.1:8000"
+REQUIRED = (ENV_BASE, ENV_ORG, ENV_SITE)
 
 
-def _scope() -> dict[str, str]:
-    missing = [name for name in (ENV_ORG, ENV_SITE) if not os.environ.get(name, "").strip()]
+def _config() -> tuple[str, dict[str, str]]:
+    missing = [name for name in REQUIRED if not os.environ.get(name, "").strip()]
     if missing:
         print("missing environment variable(s): " + ", ".join(missing))
-        print("this script has no default tenant; export both and run it again")
+        print("this script has no default tenant or address; export all three and run it again")
         raise SystemExit(2)
-    return {
+    base = os.environ[ENV_BASE].strip().rstrip("/")
+    headers = {
         "X-Org-Id": os.environ[ENV_ORG].strip(),
         "X-Site-Id": os.environ[ENV_SITE].strip(),
         "X-Actor": "manual-demo",
     }
+    return base, headers
 
 
 def _call(base: str, path: str, headers: dict[str, str], payload: dict | None) -> tuple[int, str]:
@@ -49,17 +54,13 @@ def _call(base: str, path: str, headers: dict[str, str], payload: dict | None) -
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read().decode("utf-8")
     except urllib.error.URLError as exc:
-        print("cannot reach " + base + ": " + str(exc.reason))
+        print("cannot reach the configured base url: " + str(exc.reason))
         print("start the API first with: python -m crm")
         raise SystemExit(3)
 
 
 def main(argv: list[str]) -> int:
-    base = DEFAULT_BASE
-    if "--base-url" in argv:
-        base = argv[argv.index("--base-url") + 1].rstrip("/")
-    headers = _scope()
-    print("base:", base)
+    base, headers = _config()
     print("headers: X-Org-Id / X-Site-Id / X-Actor (values not printed back)")
 
     status, body = _call(base, "/health", {}, None)

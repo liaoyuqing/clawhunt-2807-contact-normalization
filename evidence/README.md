@@ -6,6 +6,6 @@
 | parametrized mobile cases | 40 |
 | pytest -q exit code | 0 (see pytest-quiet.log) |
 | hostile input echoes | truncated and escaped (see safety.log) |
-| tenant scope bypasses | none (see scope.log) |
+| tenant scope bypasses | none (see scope.log, bypass-scan.log) |
 | failing commands | none |
-| generated (UTC) | 2026-12-06T13:56:38Z |
+| generated (UTC) | 2026-12-06T14:05:12Z |

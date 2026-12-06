@@ -1,6 +1,6 @@
 command: python scripts/check_safety.py
 title: an echoed hostile input is truncated and escaped at the HTTP layer
-run_at: 2026-12-06T13:56:37Z
+run_at: 2026-12-06T14:05:11Z
 exit_code: 0
 ----- output -----
 status: 422

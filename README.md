@@ -16,13 +16,13 @@ python -m pip install -r requirements.txt
 python -m pytest -q                     # 101 tests, all green
 python scripts/collect_evidence.py      # regenerates evidence/*.log
 python scripts/check_migration.py       # alembic upgrade head + downgrade base
-python -m crm                           # optional local API on the default uvicorn port
-python scripts/demo_requests.py         # call it with explicit tenant headers
+python -m crm                           # optional local API, address from CRM_HOST / CRM_PORT
+python scripts/demo_requests.py         # needs CRM_DEMO_BASE_URL / CRM_DEMO_ORG_ID / CRM_DEMO_SITE_ID
 ```
 
-`python -m crm` binds to port 8000 of the loopback interface unless
-`CRM_HOST` / `CRM_PORT` are set. The demo uses an SQLite in-memory database so
-it starts with no infrastructure.
+`python -m crm` takes its bind address from `CRM_HOST` / `CRM_PORT`; no address
+is baked into the source tree. The demo uses an SQLite in-memory database so it
+starts with no infrastructure.
 
 ## Layout
 
@@ -34,7 +34,7 @@ it starts with no infrastructure.
 | `crm/models.py` | `Company`, `Contact` (id, org_id, site_id, created_at, created_by, updated_at, deleted_at) |
 | `crm/integrations/lead_sync.py` | Reuse point: lead import + de-duplication key built from the normalized values |
 | `alembic/versions/0001_crm_contact.py` | Initial migration, including the one-primary-per-company partial unique index |
-| `scripts/demo_requests.py` | The only demo entry point: injects `X-Org-Id` / `X-Site-Id` from the environment, exits 2 when either is unset |
+| `scripts/demo_requests.py` | The only demo entry point: takes the base URL and `X-Org-Id` / `X-Site-Id` from the environment, exits 2 when any of the three is unset |
 | `tests/` | Parameterized unit tests and endpoint tests |
 | `evidence/` | Real command output logs used as delivery evidence |
 
@@ -133,9 +133,9 @@ mode can supply a tenant. The lookup only ever reads the request headers, so a
 misconfigured gateway fails closed instead of writing into a shared tenant, and
 setting any variable cannot widen the scope. The test fixtures send the headers
 explicitly; a manual walk-through uses `scripts/demo_requests.py`, which reads
-`CRM_DEMO_ORG_ID` / `CRM_DEMO_SITE_ID` and injects them as request headers -
-it refuses to run when either variable is unset, and it is the only piece of
-the project that knows about a demo tenant at all.
+`CRM_DEMO_BASE_URL` / `CRM_DEMO_ORG_ID` / `CRM_DEMO_SITE_ID` and injects the two
+scope values as request headers - it refuses to run when any of the three is
+unset, and no default tenant or default address exists anywhere in the tree.
 
 ## Reuse from leads and de-duplication
 

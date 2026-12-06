@@ -150,6 +150,17 @@ def main() -> int:
     if code != 0:
         failures.append("check_scope.py")
 
+    code, body = _run([sys.executable, "scripts/check_no_bypass.py"])
+    _write(
+        "bypass-scan.log",
+        "tree-wide scan for a tenant bypass: legacy switch, default tenant, default actor",
+        "python scripts/check_no_bypass.py",
+        code,
+        body,
+    )
+    if code != 0:
+        failures.append("check_no_bypass.py")
+
     totals = {
         "collected_node_ids": collected,
         "parametrized_mobile_cases": len(mobile_ids),
@@ -169,7 +180,7 @@ def main() -> int:
         "| parametrized mobile cases | " + str(len(mobile_ids)) + " |\n"
         "| pytest -q exit code | 0 (see pytest-quiet.log) |\n"
         "| hostile input echoes | truncated and escaped (see safety.log) |\n"
-        "| tenant scope bypasses | none (see scope.log) |\n"
+        "| tenant scope bypasses | none (see scope.log, bypass-scan.log) |\n"
         "| failing commands | " + (", ".join(failures) if failures else "none") + " |\n"
         "| generated (UTC) | " + _stamp() + " |\n"
     )
