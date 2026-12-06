@@ -1,6 +1,6 @@
 command: python -m pytest --collect-only -q
 title: collected node ids and totals
-run_at: 2026-12-06T14:56:03Z
+run_at: 2026-12-06T17:38:40Z
 exit_code: 0
 ----- output -----
 tests/test_contact_api.py::test_create_without_channel_returns_422_no_channel
@@ -109,4 +109,4 @@ tests/test_scope.py::test_regression_env_var_cannot_bypass_tenant_headers
 tests/test_scope.py::test_regression_env_var_does_not_override_supplied_headers
 tests/test_server_smoke.py::test_health_endpoint_responds_ok
 
-105 tests collected in 0.27s
+105 tests collected in 0.55s

@@ -175,6 +175,20 @@ spaces, hyphens, `+86`, `0086`, the bare `86` prefix, landlines, wrong lengths
 and foreign numbers. `python scripts/mobile_cases.py` prints the whole table
 with the observed result per row.
 
+## Offline self-check
+
+`selfcheck.py` lives in the repository root and replays the same 40-row mobile
+table without pytest, so the acceptance criterion can be verified offline:
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+python selfcheck.py
+# SELFCHECK OK: 40 cases, 25 accepted, 15 rejected
+```
+
+It needs `requirements-dev.txt` because `tests/test_mobile_normalization.py`
+imports pytest at module level.
+
 ## Database and migrations
 
 Production uses PostgreSQL 16 with pgvector enabled. The connection string is

@@ -9,4 +9,4 @@
 | tenant scope bypasses | none (see scope.log, bypass-scan.log) |
 | optional number library | yes / no / absent branches covered offline |
 | failing commands | none |
-| generated (UTC) | 2026-12-06T14:56:12Z |
+| generated (UTC) | 2026-12-06T17:38:51Z |
