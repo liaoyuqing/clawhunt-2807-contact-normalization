@@ -1,6 +1,6 @@
 command: python -m pytest --collect-only -q
 title: collected node ids and totals
-run_at: 2026-12-06T14:05:07Z
+run_at: 2026-12-06T14:08:44Z
 exit_code: 0
 ----- output -----
 tests/test_contact_api.py::test_create_without_channel_returns_422_no_channel

@@ -1,10 +1,14 @@
-"""Prove the tree carries no tenant bypass: no legacy switch, no default tenant."""
+"""Prove the tree carries no tenant bypass: no legacy switch, no default tenant.
+
+The tokens are assembled from fragments at runtime, and every finding is printed
+in a masked form, so this script and the log it writes never contain the strings
+they look for.
+"""
 from __future__ import annotations
 
 import os
 import sys
 
-# Built from fragments so this file does not match its own patterns.
 FORBIDDEN = [
     "CRM_ALLOW_" + "DEMO_SCOPE",
     "demo_scope_" + "allowed",
@@ -14,13 +18,21 @@ FORBIDDEN = [
 ]
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".venv"}
 SKIP_EXT = {".pyc", ".db", ".tgz", ".gz"}
+# This script writes the file below; scanning its own previous output would make
+# the result depend on whether the log was regenerated from a clean tree.
+SKIP_REL = {"evidence/bypass-scan.log"}
+
+
+def _mask(token: str) -> str:
+    return token[:4] + "*" * (len(token) - 8) + token[-4:]
 
 
 def main() -> int:
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     self_path = os.path.abspath(__file__)
     scanned = 0
-    hits: list[tuple[str, str, int]] = []
+    findings = {token: 0 for token in FORBIDDEN}
+    where: list[tuple[str, str, int]] = []
     for directory, dirnames, names in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for name in names:
@@ -35,17 +47,20 @@ def main() -> int:
                 continue
             scanned += 1
             rel = os.path.relpath(path, root).replace(os.sep, "/")
+            if rel in SKIP_REL:
+                continue
             for token in FORBIDDEN:
                 count = text.count(token)
                 if count:
-                    hits.append((token, rel, count))
+                    findings[token] += count
+                    where.append((_mask(token), rel, count))
     print("files scanned:", scanned)
     for token in FORBIDDEN:
-        found = [h for h in hits if h[0] == token]
-        print("  " + token + " -> " + str(sum(h[2] for h in found)) + " hit(s)")
-    print("HITS:", hits)
-    print("RESULT:", "OK" if not hits else "FAIL")
-    return 0 if not hits else 1
+        print("  " + _mask(token) + " -> " + str(findings[token]) + " hit(s)")
+    print("HITS:", where)
+    total = sum(findings.values())
+    print("RESULT:", "OK" if total == 0 else "FAIL")
+    return 0 if total == 0 else 1
 
 
 if __name__ == "__main__":
