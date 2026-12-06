@@ -1,6 +1,6 @@
 command: python scripts/mobile_cases.py
 title: every parameterized mobile case with its expected outcome
-run_at: 2026-12-06T12:54:50Z
+run_at: 2026-12-06T13:02:48Z
 exit_code: 0
 ----- output -----
 total mobile cases: 40

@@ -248,7 +248,7 @@ def test_digit_only_name_is_rejected_on_both_paths(client, headers):
     assert response.status_code == 422
     assert response.json()["error"]["code"] == NAME_INVALID
 
-    created = _create(client, headers, name="Good Name", mobile="13800138081")
+    created = _create(client, headers, name="Good Name", mobile="13800000071")
     patched = _patch(client, headers, created.json()["contact"]["id"], name="987654")
     assert patched.status_code == 422
     assert patched.json()["error"]["code"] == NAME_INVALID

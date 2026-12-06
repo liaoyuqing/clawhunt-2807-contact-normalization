@@ -1,6 +1,6 @@
 command: python -m pytest --collect-only -q
 title: collected node ids and totals
-run_at: 2026-12-06T12:54:48Z
+run_at: 2026-12-06T13:02:46Z
 exit_code: 0
 ----- output -----
 tests/test_contact_api.py::test_create_without_channel_returns_422_no_channel
@@ -103,4 +103,4 @@ tests/test_scope.py::test_demo_switch_restores_the_default_scope
 tests/test_scope.py::test_demo_switch_does_not_override_supplied_headers
 tests/test_server_smoke.py::test_health_endpoint_responds_ok
 
-99 tests collected in 0.28s
+99 tests collected in 0.31s
