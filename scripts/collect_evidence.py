@@ -150,6 +150,17 @@ def main() -> int:
     if code != 0:
         failures.append("check_scope.py")
 
+    code, body = _run([sys.executable, "-m", "pytest", "-v", "tests/test_mobile_library.py"])
+    _write(
+        "mobile-library.log",
+        "optional number library: valid / rejected / absent, no install, no network",
+        "python -m pytest -v tests/test_mobile_library.py",
+        code,
+        body,
+    )
+    if code != 0:
+        failures.append("pytest -v tests/test_mobile_library.py")
+
     code, body = _run([sys.executable, "scripts/check_no_bypass.py"])
     _write(
         "bypass-scan.log",
@@ -181,6 +192,7 @@ def main() -> int:
         "| pytest -q exit code | 0 (see pytest-quiet.log) |\n"
         "| hostile input echoes | truncated and escaped (see safety.log) |\n"
         "| tenant scope bypasses | none (see scope.log, bypass-scan.log) |\n"
+        "| optional number library | yes / no / absent branches covered offline |\n"
         "| failing commands | " + (", ".join(failures) if failures else "none") + " |\n"
         "| generated (UTC) | " + _stamp() + " |\n"
     )

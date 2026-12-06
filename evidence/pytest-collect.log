@@ -1,6 +1,6 @@
 command: python -m pytest --collect-only -q
 title: collected node ids and totals
-run_at: 2026-12-06T14:08:44Z
+run_at: 2026-12-06T14:56:03Z
 exit_code: 0
 ----- output -----
 tests/test_contact_api.py::test_create_without_channel_returns_422_no_channel
@@ -55,6 +55,10 @@ tests/test_contact_rules.py::test_normalize_contact_leaves_absent_fields_at_defa
 tests/test_contact_rules.py::test_failed_second_primary_leaves_the_incumbent_primary
 tests/test_contact_rules.py::test_staff_with_company_does_not_touch_the_primary
 tests/test_contact_rules.py::test_error_message_truncates_and_escapes_input
+tests/test_mobile_library.py::test_library_result_is_used_when_available_and_valid
+tests/test_mobile_library.py::test_library_rejection_falls_back_to_builtin_rules
+tests/test_mobile_library.py::test_absent_library_keeps_builtin_behaviour
+tests/test_mobile_library.py::test_adapter_never_reaches_the_network
 tests/test_mobile_normalization.py::test_case_table_size_and_class_coverage
 tests/test_mobile_normalization.py::test_normalize_mobile[spaces]
 tests/test_mobile_normalization.py::test_normalize_mobile[spaces-full-width]
@@ -105,4 +109,4 @@ tests/test_scope.py::test_regression_env_var_cannot_bypass_tenant_headers
 tests/test_scope.py::test_regression_env_var_does_not_override_supplied_headers
 tests/test_server_smoke.py::test_health_endpoint_responds_ok
 
-101 tests collected in 0.22s
+105 tests collected in 0.27s

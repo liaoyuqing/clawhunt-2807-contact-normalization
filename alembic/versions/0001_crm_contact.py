@@ -22,11 +22,11 @@ def _uuid_type() -> sa.types.TypeEngine:
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    if bind.dialect.name == "postgresql":
-        # pgvector is part of the platform baseline; create it when allowed.
-        op.execute("CREATE EXTENSION IF NOT EXISTS vector")
-
+    # This slice adds two plain tables and two indexes; neither carries a
+    # vector column. pgvector belongs to the platform baseline and is managed
+    # by whoever provisions the database, so the migration must not create the
+    # extension: CREATE EXTENSION needs SUPERUSER/CREATEDB and would fail (or
+    # drift) on a least-privilege application role.
     op.create_table(
         "crm_company",
         sa.Column("id", _uuid_type(), primary_key=True),

@@ -13,7 +13,7 @@ call are needed to reproduce any result in this repository.
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pytest -q                     # 101 tests, all green
+python -m pytest -q                     # 105 tests, all green
 python scripts/collect_evidence.py      # regenerates evidence/*.log
 python scripts/check_migration.py       # alembic upgrade head + downgrade base
 python -m crm                           # optional local API, address from CRM_HOST / CRM_PORT
@@ -78,9 +78,11 @@ starts with no infrastructure.
    `+86` plus the 11 digits.
 5. Anything else - a landline, a wrong length, a stray `+` - is rejected with
    `CRM_MOBILE_INVALID`.
-6. No library is required: the rules are plain regular expressions and string
-   handling. `phonenumbers` is not used, so behavior is identical on every
-   machine and fully offline.
+6. If the optional offline `phonenumbers` package is installed, a mainland
+   body is first confirmed by `crm/validation/mobile_library.py` and its E.164
+   answer is used; without the package the rules in 1-5 decide. Both paths are
+   offline: the adapter never opens a socket, and the contract (E.164 or 422
+   `CRM_MOBILE_INVALID`) is identical either way.
 7. An echoed value in an error message is rendered through `_brief`: it is
    `repr`-escaped and cut to 40 characters plus a `(+N chars)` suffix, so a
    hostile 5000-character payload can neither inflate the response body nor
@@ -157,7 +159,7 @@ matcher sees one key instead of two.
 
 ```bash
 python -m pytest -q
-# 101 passed
+# 105 passed
 ```
 
 | File | Coverage |
@@ -184,11 +186,13 @@ python -m alembic upgrade head
 ```
 
 The migration creates `crm_company` and `crm_contact` with the platform audit
-columns, the membership check constraint and the partial unique index, and it
-runs `CREATE EXTENSION IF NOT EXISTS vector` on PostgreSQL. `scripts/check_migration.py`
-exercises `upgrade head` and `downgrade base` against a temporary SQLite file so
-the migration can be verified without a server; its output is in
-`evidence/alembic-migration.log`.
+columns, the membership check constraint and the partial unique index. It does
+**not** create the `vector` extension: those two tables have no vector column,
+pgvector is part of the platform baseline, and `CREATE EXTENSION` needs
+SUPERUSER/CREATEDB, so the migration only needs table and index rights on an
+existing database. `scripts/check_migration.py` exercises `upgrade head` and
+`downgrade base` against a temporary SQLite file so the migration can be
+verified without a server; its output is in `evidence/alembic-migration.log`.
 
 No credential is stored in this repository: the URL comes from the environment,
 `alembic.ini` leaves `sqlalchemy.url` empty, and `.gitignore` excludes local
@@ -213,9 +217,9 @@ the local repository path to `<repo>` before writing).
 
 | File | Content |
 | --- | --- |
-| `evidence/pytest-quiet.log` | `python -m pytest -q` -> 101 passed, exit 0 |
+| `evidence/pytest-quiet.log` | `python -m pytest -q` -> 105 passed, exit 0 |
 | `evidence/pytest-api-verbose.log` | 20 endpoint tests with names and PASSED markers |
-| `evidence/pytest-collect.log` | 101 node ids including `test_health_endpoint_responds_ok` |
+| `evidence/pytest-collect.log` | 105 node ids including `test_health_endpoint_responds_ok` |
 | `evidence/scope.log` | tenant scope on the live app: no headers, blank headers, partial headers, bad UUID, and the retired bypass switch set - all rejected; `RESULT: OK` |
 | `evidence/safety.log` | hostile input echoed back truncated and escaped, `RESULT: OK` |
 | `evidence/mobile-cases.log` | all 40 mobile cases with expected and observed values |

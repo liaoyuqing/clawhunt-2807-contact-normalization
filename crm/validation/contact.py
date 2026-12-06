@@ -1,9 +1,12 @@
 """Contact field normalization for the member-space CRM (S2-CRM-018).
 
-All rules are offline and deterministic: no network call, no third-party
-online validation service. The module has no runtime dependency outside the
-standard library, so the same functions are reused by the lead importer and
-by the de-duplication matcher (see crm/integrations/lead_sync.py).
+All rules are offline and deterministic: no network call, no online
+validation service. When the optional offline `phonenumbers` library is
+installed, a mainland mobile is confirmed through crm/validation/
+mobile_library.py first; when it is absent the built-in rules below decide,
+so the contract never depends on that package. The same functions are reused
+by the lead importer and the de-duplication matcher
+(see crm/integrations/lead_sync.py).
 
 Rules implemented here
 ----------------------
@@ -38,6 +41,7 @@ from crm.errors import (
     NO_CHANNEL,
     ContactValidationError,
 )
+from crm.validation.mobile_library import library_mobile
 
 # ---------------------------------------------------------------- constants
 
@@ -109,12 +113,16 @@ def _brief(value: Any, limit: int = BRIEF_LIMIT) -> str:
 
 
 def _mainland(digits: str, original: str) -> str:
+    """Return E.164 for an 11-digit mainland body, preferring the library."""
     if not MAINLAND_MOBILE.match(digits):
         raise _fail(
             MOBILE_INVALID,
             "not a valid Chinese mainland mobile number: " + _brief(original),
             "mobile",
         )
+    from_library = library_mobile(digits)
+    if from_library is not None:
+        return from_library
     return E164_CN_PREFIX + digits
 
 

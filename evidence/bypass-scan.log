@@ -1,9 +1,9 @@
 command: python scripts/check_no_bypass.py
 title: tree-wide scan for a tenant bypass: legacy switch, default tenant, default actor
-run_at: 2026-12-06T14:08:49Z
+run_at: 2026-12-06T14:56:12Z
 exit_code: 0
 ----- output -----
-files scanned: 47
+files scanned: 50
   CRM_************COPE -> 0 hit(s)
   demo**********owed -> 0 hit(s)
   DEFA******G_ID -> 0 hit(s)

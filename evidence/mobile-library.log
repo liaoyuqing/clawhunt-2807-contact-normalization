@@ -1,0 +1,22 @@
+command: python -m pytest -v tests/test_mobile_library.py
+title: optional number library: valid / rejected / absent, no install, no network
+run_at: 2026-12-06T14:56:12Z
+exit_code: 0
+----- output -----
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0 -- python
+cachedir: .pytest_cache
+hypothesis profile 'default'
+metadata: {'Python': '3.11.9', 'Platform': 'Windows-10-10.0.26300-SP0', 'Packages': {'pytest': '8.4.2', 'pluggy': '1.7.0'}, 'Plugins': {'hypothesis': '6.170.27', 'asyncio': '1.5.0', 'cov': '6.0.0', 'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0', 'timeout': '2.3.1', 'xdist': '3.6.1', 'Faker': '40.69.0', 'anyio': '4.15.1', 'hydra-core': '1.3.2', 'typeguard': '4.5.2'}, 'JAVA_HOME': '<path>
+rootdir: <repo>
+configfile: pytest.ini
+plugins: hypothesis-6.170.27, asyncio-1.5.0, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, timeout-2.3.1, xdist-3.6.1, Faker-40.69.0, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 4 items
+
+tests/test_mobile_library.py::test_library_result_is_used_when_available_and_valid PASSED [ 25%]
+tests/test_mobile_library.py::test_library_rejection_falls_back_to_builtin_rules PASSED [ 50%]
+tests/test_mobile_library.py::test_absent_library_keeps_builtin_behaviour PASSED [ 75%]
+tests/test_mobile_library.py::test_adapter_never_reaches_the_network PASSED [100%]
+
+============================== 4 passed in 0.44s ==============================

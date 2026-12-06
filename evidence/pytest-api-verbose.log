@@ -1,6 +1,6 @@
 command: python -m pytest -v tests/test_contact_api.py
 title: API tests covering AC2, AC3, AC4
-run_at: 2026-12-06T14:08:42Z
+run_at: 2026-12-06T14:56:01Z
 exit_code: 0
 ----- output -----
 ============================= test session starts =============================
@@ -34,4 +34,4 @@ tests/test_contact_api.py::test_name_is_trimmed_and_whitespace_collapsed PASSED 
 tests/test_contact_api.py::test_name_longer_than_50_is_rejected PASSED   [ 94%]
 tests/test_contact_api.py::test_unknown_contact_returns_404 PASSED       [100%]
 
-============================= 19 passed in 0.89s ==============================
+============================= 19 passed in 1.34s ==============================
